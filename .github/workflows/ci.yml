@@ -1,0 +1,23 @@
+name: CI to GHCR
+
+on:
+  push:
+    branches: [ "main" ]
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}   # -> ghcr.io/<你的帳號>/<repo>
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR (用 CR_PAT 登入)
+        run: echo "${{ secrets.CR_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Build and Push image
+        run: |
+          docker build -t $IMAGE:main .
+          docker push $IMAGE:main
